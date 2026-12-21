@@ -193,6 +193,8 @@ function telaLicao(nivel, i, passo = 0) {
     <div class="acoes"><button class="azul" id="bRodar">▶ Executar</button><button class="principal" id="bConf">✔ Conferir</button><button id="bDica">💡 Dica</button><button id="bSol" hidden>👁 Ver solução</button></div>
     <div id="msg"></div><div id="res"></div></div>`;
   const ed = $('#ed'), msg = $('#msg'), res = $('#res');
+  // sempre mostra o retorno (✅/❌) na tela, mesmo se a lição for longa
+  new MutationObserver(() => { if (msg.innerHTML) msg.scrollIntoView({ block: 'center', behavior: 'smooth' }); }).observe(msg, { childList: true });
   $('#vv').onclick = telaInicio;
   app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => telaLicao(nivel, i, +b.dataset.p));
   const faixa = (cls, t) => msg.innerHTML = `<div class="faixa ${cls}">${t}</div>`;
