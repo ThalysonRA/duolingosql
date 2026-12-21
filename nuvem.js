@@ -48,7 +48,9 @@
     iniciar(data.user);
   };
   tela.querySelector('#nvCriar').onclick = async () => {
-    const { data, error } = await sb.auth.signUp(cred());
+    const c = cred();
+    if (!c.email || c.password.length < 6) return msg('Preencha o e-mail e uma senha de pelo menos 6 caracteres.');
+    const { data, error } = await sb.auth.signUp(c);
     if (error) return msg(error.message);
     if (data.session) iniciar(data.user); else msg('Conta criada. Confirme o e-mail e entre.');
   };
