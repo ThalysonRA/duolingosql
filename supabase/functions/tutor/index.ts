@@ -1,5 +1,5 @@
 // Função "tutor" do Supabase: recebe a tentativa do aluno e devolve dicas do Gemini, sem expor a chave.
-// Secret necessária: GEMINI_API_KEY (Edge Functions > Secrets). Só usuários logados chamam (verify JWT ligado).
+// Secret necessária: GEMINI_API_KEY (Edge Functions > Secrets). Só usuários logados chamam (confere o token no Supabase Auth).
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -17,6 +17,12 @@ const json = (o: unknown) => new Response(JSON.stringify(o), { headers: { ...COR
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+  // só usuário logado: confere o token de sessão no Supabase Auth
+  const auth = req.headers.get("Authorization") ?? "";
+  const u = await fetch(`${Deno.env.get("SUPABASE_URL")}/auth/v1/user`, {
+    headers: { Authorization: auth, apikey: req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "" },
+  });
+  if (!u.ok) return new Response(JSON.stringify({ ok: false, erro: "Entre na sua conta para usar o tutor." }), { status: 401, headers: { ...CORS, "Content-Type": "application/json" } });
   const chave = Deno.env.get("GEMINI_API_KEY");
   if (!chave) return json({ ok: false, erro: "Falta a secret GEMINI_API_KEY no Supabase." });
   let d: Record<string, unknown> = {};
