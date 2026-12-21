@@ -384,7 +384,7 @@ function autoTeste() {
   app.innerHTML = saida + `<div class="faixa ${ruim ? 'errado' : 'certo'}" id="resultadoTeste">${ruim ? ruim + ' com problema de ' + itens.length : 'Tudo certo: ' + itens.length + ' exercícios.'}</div>`;
 }
 
-initSqlJs({ locateFile: f => '/sql/' + f }).then(S => {
+initSqlJs({ locateFile: f => f }).then(S => {
   SQL = S;
   $('#logo').onclick = e => { e.preventDefault(); telaInicio(); };
   $('#btnPerfil').onclick = telaPerfil;
