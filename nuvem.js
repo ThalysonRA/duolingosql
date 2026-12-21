@@ -17,6 +17,13 @@
   const msg = t => tela.querySelector('#nvMsg').textContent = t;
   const cred = () => ({ email: tela.querySelector('#nvEmail').value.trim(), password: tela.querySelector('#nvSenha').value });
 
+  // tutor online: chama a função "tutor" do Supabase (a chave da IA fica escondida lá)
+  window.chamarTutor = async corpo => {
+    const { data, error } = await sb.functions.invoke('tutor', { body: corpo });
+    if (error) return { ok: false, erro: 'O tutor online não respondeu (' + (error.message || error) + ').' };
+    return data;
+  };
+
   async function enviar() {
     if (!usuario) return;
     const dados = JSON.parse(localStorage.getItem(CHAVE) || '{}');

@@ -219,12 +219,13 @@ function telaLicao(nivel, i, passo = 0) {
     }
     faixa('info', '🧑‍🏫 O tutor está analisando sua resposta…');
     try {
-      const j = await (await fetch(window.TUTOR_URL || '/sql/tutor', {
+      const corpo = { licao: l.titulo, pergunta: it.pergunta.replace(/<[^>]+>/g, ''), esquema: ($('.tabs') || {}).innerText || '', solucao: it.solucao, sql, conferencia: conf, resultado };
+      const j = window.chamarTutor ? await window.chamarTutor(corpo) : await (await fetch('/sql/tutor', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ licao: l.titulo, pergunta: it.pergunta.replace(/<[^>]+>/g, ''), esquema: ($('.tabs') || {}).innerText || '', solucao: it.solucao, sql, conferencia: conf, resultado }),
+        body: JSON.stringify(corpo),
       })).json();
       faixa('info', '🧑‍🏫 ' + esc(j.texto || j.erro || 'Sem resposta agora.').replace(/\n/g, '<br>'));
-    } catch (e) { faixa('info', '🧑‍🏫 O tutor só funciona quando o Jarvis está ligado (ainda não está disponível no site online).'); }
+    } catch (e) { faixa('info', '🧑‍🏫 O tutor não conseguiu responder agora. Tente de novo em instantes.'); }
   };
   $('#bDica').onclick = () => faixa('info', '💡 ' + esc(it.dica));
   $('#bSol').onclick = () => { viuSolucao = true; faixa('info', 'Uma solução possível:<pre>' + esc(it.solucao) + '</pre>Como você viu a solução, esta questão não dá XP.'); };
