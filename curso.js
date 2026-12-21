@@ -191,7 +191,7 @@ function telaLicao(nivel, i, passo = 0) {
     <div class="caixa pergunta">${it.pergunta}</div>
     <details><summary>Ver as tabelas do banco</summary><div class="tabs">${esquemaHtml(it.banco)}</div></details>
     <textarea id="ed" spellcheck="false" placeholder="Escreva o SQL aqui… (Ctrl+Enter executa)"></textarea>
-    <div class="acoes"><button class="azul" id="bRodar">▶ Executar</button><button class="principal" id="bConf">✔ Conferir</button><button id="bDica">💡 Dica</button><button id="bSol" hidden>👁 Ver solução</button></div>
+    <div class="acoes"><button class="azul" id="bRodar">▶ Executar</button><button class="principal" id="bConf">✔ Conferir</button><button id="bDica">💡 Dica</button><button class="azul" id="bTutor">🧑‍🏫 Tutor</button><button id="bSol" hidden>👁 Ver solução</button></div>
     <div id="msg"></div><div id="res"></div></div>`;
   const ed = $('#ed'), msg = $('#msg'), res = $('#res');
   // sempre mostra o retorno (✅/❌) na tela, mesmo se a lição for longa
@@ -206,6 +206,26 @@ function telaLicao(nivel, i, passo = 0) {
   }
   editor(ed, rodar);
   $('#bRodar').onclick = rodar;
+  $('#bTutor').onclick = async () => {
+    const sql = ed.value.trim();
+    let conf = 'o aluno ainda não conferiu', resultado = '';
+    if (sql) {
+      try {
+        const r = conferir(it, sql);
+        conf = r.ok ? 'ACERTOU: o resultado bate com o esperado' : 'ERROU: ' + r.msg;
+        const x = executar(novoBanco(it.banco), sql);
+        resultado = x.colunas.join(' | ') + '\n' + x.linhas.slice(0, 6).map(l => l.join(' | ')).join('\n');
+      } catch (e) { conf = 'ERRO NO SQL'; resultado = String(e.message || e); }
+    }
+    faixa('info', '🧑‍🏫 O tutor está analisando sua resposta…');
+    try {
+      const j = await (await fetch(window.TUTOR_URL || '/sql/tutor', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ licao: l.titulo, pergunta: it.pergunta.replace(/<[^>]+>/g, ''), esquema: ($('.tabs') || {}).innerText || '', solucao: it.solucao, sql, conferencia: conf, resultado }),
+      })).json();
+      faixa('info', '🧑‍🏫 ' + esc(j.texto || j.erro || 'Sem resposta agora.').replace(/\n/g, '<br>'));
+    } catch (e) { faixa('info', '🧑‍🏫 O tutor só funciona quando o Jarvis está ligado (ainda não está disponível no site online).'); }
+  };
   $('#bDica').onclick = () => faixa('info', '💡 ' + esc(it.dica));
   $('#bSol').onclick = () => { viuSolucao = true; faixa('info', 'Uma solução possível:<pre>' + esc(it.solucao) + '</pre>Como você viu a solução, esta questão não dá XP.'); };
   $('#bConf').onclick = () => {
