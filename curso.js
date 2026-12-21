@@ -146,11 +146,12 @@ function telaInicio() {
   app.innerHTML = `<div class="caixa meta"><b>Meta de hoje: ${Math.min(xpHoje(), estado.meta)} / ${estado.meta} XP</b>
       <div class="barra"><i style="width:${Math.min(100, Math.round(100 * xpHoje() / estado.meta))}%"></i></div>
       <p class="legenda">${falta ? `Faltam ${falta} XP para a meta de hoje.` : '🎉 Meta de hoje batida!'}</p>
-      <div class="acoes">${nErr ? `<button class="azul" id="bRev">🔁 Revisar erros (${nErr})</button>` : ''}<button class="azul" id="bNivel">🎯 Teste de nível</button><button id="bLab">🧪 Laboratório livre</button><button id="bPerfil2">🏅 Conquistas e metas</button></div></div>`;
+      <div class="acoes">${nErr ? `<button class="azul" id="bRev">🔁 Revisar erros (${nErr})</button>` : ''}<button class="azul" id="bNivel">🎯 Teste de nível</button><button id="bLab">🧪 Laboratório livre</button><button id="bPerfil2">🏅 Conquistas e metas</button><button id="bCert">🎓 Certificado</button></div></div>`;
   if (nErr) $('#bRev').onclick = () => abrirChave(erradasLista()[0]);
   $('#bLab').onclick = telaLab;
   $('#bNivel').onclick = telaNivel;
   $('#bPerfil2').onclick = telaPerfil;
+  $('#bCert').onclick = certificado;
   let achou = false;
   CURSO.forEach(nivel => {
     const [f, t] = progresso(nivel);
@@ -370,6 +371,32 @@ function telaNivel() {
   app.innerHTML = `<div class="licao"><button class="voltar" id="vv">← Voltar</button><h1>🎯 Teste de nível</h1><div class="caixa">São até 12 perguntas, em 3 etapas (iniciante, intermediário, avançado). Em cada etapa, 3 acertos de 4 levam à próxima. No fim, as lições que você já domina ficam marcadas (sem XP) e a trilha mostra por onde continuar.<p class="legenda">Não perde vidas e a resposta é conferida na hora, sem segunda chance.</p></div><div class="acoes"><button class="principal" id="bComeca">Começar</button></div></div>`;
   $('#vv').onclick = telaInicio;
   $('#bComeca').onclick = pergunta;
+}
+
+
+// ---- certificado de conclusão (libera ao terminar todos os níveis)
+function certificado() {
+  let f = 0, t = 0;
+  CURSO.forEach(n => { const [a, b] = progresso(n); f += a; t += b; });
+  if (f < t) { alert(`O certificado libera quando você concluir todos os exercícios. Faltam ${t - f} de ${t}.`); return; }
+  const nome = (prompt('Nome que vai no certificado:', estado.nomeCert || '') || '').trim();
+  if (!nome) return;
+  estado.nomeCert = nome; salvar();
+  const data = new Date().toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const niveis = CURSO.map(n => n.nome).join(', ');
+  const w = window.open('', '_blank');
+  if (!w) { alert('Libere os pop-ups deste site para abrir o certificado.'); return; }
+  w.document.write(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Certificado - ${esc(nome)}</title>
+<style>@page{size:A4 landscape;margin:0}body{margin:0;font-family:Georgia,serif;background:#fff}
+.c{box-sizing:border-box;width:297mm;height:209mm;padding:16mm;border:10px double #1c6b00;margin:auto;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:10px}
+h1{font-size:46px;letter-spacing:6px;color:#1c6b00;margin:0}h2{font-size:40px;margin:6px 0;border-bottom:2px solid #58cc02;display:inline-block;align-self:center;padding:0 30px}
+p{font-size:19px;margin:4px 40px;color:#222}small{color:#555;font-size:14px}
+button{position:fixed;top:10px;right:10px;padding:10px 16px;font-size:15px}@media print{button{display:none}}</style>
+<button onclick="print()">🖨 Salvar em PDF / Imprimir</button>
+<div class="c"><h1>CERTIFICADO</h1><p>Certificamos que</p><h2>${esc(nome)}</h2>
+<p>concluiu o <b>Curso de SQL</b> com ${t} exercícios práticos, passando pelos níveis ${esc(niveis)}: consultas, junções, subconsultas, CTE, funções de janela, índices, transações e modelagem de tabelas.</p>
+<p>Pontos de experiência: <b>${estado.xp} XP</b></p><p><small>${data} · Certificado de conclusão do curso, sem valor de certificação oficial.</small></p></div></html>`);
+  w.document.close();
 }
 
 // ---- modo de teste: /sql/?autoteste roda todas as soluções e mostra o resultado
